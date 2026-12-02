@@ -1,0 +1,15 @@
+{
+  "registros": [
+    {
+      "numTicket": "20261100000123",
+      "codEstadoProceso": "06",
+      "desEstadoProceso": "Terminado",
+      "archivoReporte": [
+        {
+          "codTipoAchivoReporte": "01",
+          "nomArchivoReporte": "LE20131312955202611001404000.zip"
+        }
+      ]
+    }
+  ]
+}

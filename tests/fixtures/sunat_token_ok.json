@@ -1,0 +1,5 @@
+{
+  "access_token": "eyJhbGciOiJIUzI1NiJ9.mock-token",
+  "token_type": "JWT",
+  "expires_in": 3600
+}

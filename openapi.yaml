@@ -1,0 +1,1256 @@
+openapi: 3.0.3
+info:
+  title: SunatAuto V1 API
+  version: 1.0.0
+  description: API RESTful multi-empresa para automatización contable Perú (SUNAT
+    SIRE + IA vouchers + conciliación).
+paths:
+  /api/v1/auth/csrf/:
+    get:
+      operationId: auth_csrf_retrieve
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/login/:
+    post:
+      operationId: auth_login_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/companies/:
+    get:
+      operationId: companies_list
+      tags:
+      - companies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Company'
+          description: ''
+    post:
+      operationId: companies_create
+      tags:
+      - companies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CompanyWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CompanyWrite'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Company'
+          description: ''
+  /api/v1/companies/{company_id}/:
+    get:
+      operationId: companies_detail
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - companies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Company'
+          description: ''
+    patch:
+      operationId: companies_partial_update
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - companies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCompanyWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCompanyWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCompanyWrite'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Company'
+          description: ''
+  /api/v1/companies/{company_id}/alerts/:
+    get:
+      operationId: companies_alerts_retrieve
+      description: Devuelve alertas/fallos recientes de la empresa (jobs en ERROR/ADVERTENCIA
+        y archivos rechazados).
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - companies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/companies/{company_id}/allocations/:
+    get:
+      operationId: companies_allocations_list
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - companies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PaymentAllocation'
+          description: ''
+  /api/v1/companies/{company_id}/allocations/{allocation_id}/cancel/:
+    post:
+      operationId: companies_allocations_cancel_create
+      parameters:
+      - in: path
+        name: allocation_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: company_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - companies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelAllocation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CancelAllocation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CancelAllocation'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentAllocation'
+          description: ''
+  /api/v1/companies/{company_id}/comprobantes/:
+    get:
+      operationId: companies_comprobantes_list
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - companies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comprobante'
+          description: ''
+  /api/v1/companies/{company_id}/dashboard/:
+    get:
+      operationId: companies_dashboard_retrieve
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - companies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/companies/{company_id}/jobs/runs/:
+    get:
+      operationId: jobs_runs_list
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - companies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/JobRun'
+          description: ''
+  /api/v1/companies/{company_id}/jobs/runs/{run_id}/:
+    get:
+      operationId: jobs_runs_detail
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: run_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - companies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobRun'
+          description: ''
+  /api/v1/companies/{company_id}/jobs/trigger/:
+    post:
+      operationId: companies_jobs_trigger_create
+      description: Lanza un job en segundo plano y devuelve 202 Accepted con job_run_id
+        de inmediato.
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - companies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TriggerJob'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TriggerJob'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TriggerJob'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobRun'
+          description: ''
+  /api/v1/companies/{company_id}/reports/excel/:
+    get:
+      operationId: companies_reports_excel_retrieve
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - companies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/companies/{company_id}/review-queue/:
+    get:
+      operationId: companies_review_queue_list
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - companies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReviewQueueItem'
+          description: ''
+  /api/v1/companies/{company_id}/review-queue/{item_id}/reconcile/:
+    post:
+      operationId: companies_review_queue_reconcile_create
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: item_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - companies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManualReconcile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ManualReconcile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ManualReconcile'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentAllocation'
+          description: ''
+  /api/v1/companies/{company_id}/review-queue/{item_id}/resolve/:
+    post:
+      operationId: companies_review_queue_resolve_create
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: item_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - companies
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolveReview'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResolveReview'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResolveReview'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/companies/{company_id}/vouchers/:
+    get:
+      operationId: companies_vouchers_list
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - companies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Voucher'
+          description: ''
+  /api/v1/companies/{company_id}/vouchers/files/{file_id}/:
+    get:
+      operationId: companies_vouchers_files_retrieve
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: file_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - companies
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoucherFileStatus'
+          description: ''
+  /api/v1/companies/{company_id}/vouchers/upload/:
+    post:
+      operationId: companies_vouchers_upload_create
+      parameters:
+      - in: path
+        name: company_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - companies
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: string
+              format: binary
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoucherFileStatus'
+          description: ''
+components:
+  schemas:
+    BlankEnum:
+      enum:
+      - ''
+    CancelAllocation:
+      type: object
+      properties:
+        motivo:
+          type: string
+          default: ''
+          maxLength: 255
+    Company:
+      type: object
+      description: 'DTO de solo lectura: nunca expone secretos ni tokens cifrados;
+        solo indicadores de estado.'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ruc:
+          type: string
+          readOnly: true
+        razon_social:
+          type: string
+          readOnly: true
+        activo:
+          type: boolean
+          readOnly: true
+        creado_en:
+          type: string
+          format: date-time
+          readOnly: true
+        credenciales_configuradas:
+          type: boolean
+          readOnly: true
+        ultimo_sync_estado:
+          type: string
+          nullable: true
+          readOnly: true
+        ultimo_sync_fecha:
+          type: string
+          nullable: true
+          readOnly: true
+        errores_recientes:
+          type: integer
+          readOnly: true
+        rol_usuario:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - activo
+      - creado_en
+      - credenciales_configuradas
+      - errores_recientes
+      - id
+      - razon_social
+      - rol_usuario
+      - ruc
+      - ultimo_sync_estado
+      - ultimo_sync_fecha
+    CompanyWrite:
+      type: object
+      properties:
+        ruc:
+          type: string
+          maxLength: 11
+        razon_social:
+          type: string
+          maxLength: 255
+        client_id:
+          type: string
+          writeOnly: true
+        client_secret:
+          type: string
+          writeOnly: true
+        usuario_sol:
+          type: string
+          writeOnly: true
+        clave_sol:
+          type: string
+          writeOnly: true
+        activo:
+          type: boolean
+          default: true
+      required:
+      - razon_social
+      - ruc
+    Comprobante:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        registro:
+          $ref: '#/components/schemas/RegistroEnum'
+        periodo:
+          type: string
+          maxLength: 6
+        tipo_comprobante:
+          type: string
+          maxLength: 2
+        serie:
+          type: string
+          maxLength: 20
+        numero:
+          type: string
+          maxLength: 20
+        referencia:
+          type: string
+          readOnly: true
+        fecha_emision:
+          type: string
+          format: date
+        fecha_vencimiento:
+          type: string
+          format: date
+          nullable: true
+        ruc_contraparte:
+          type: string
+          maxLength: 15
+        razon_social_contraparte:
+          type: string
+          nullable: true
+          maxLength: 255
+        moneda:
+          $ref: '#/components/schemas/MonedaVoucherEnum'
+        tipo_cambio:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,4})?$
+          nullable: true
+        base_imponible:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        igv:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        importe_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        monto_detraccion:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        monto_retencion:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        monto_percepcion:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        doc_modificado_tipo:
+          type: string
+          nullable: true
+          maxLength: 2
+        doc_modificado_serie:
+          type: string
+          nullable: true
+          maxLength: 20
+        doc_modificado_numero:
+          type: string
+          nullable: true
+          maxLength: 20
+        estado_sunat:
+          $ref: '#/components/schemas/EstadoSunatEnum'
+        estado_pago:
+          $ref: '#/components/schemas/EstadoPagoEnum'
+        notas_credito:
+          type: string
+          readOnly: true
+        importe_exigible:
+          type: string
+          readOnly: true
+        total_pagado:
+          type: string
+          readOnly: true
+        saldo_pendiente:
+          type: string
+          readOnly: true
+      required:
+      - fecha_emision
+      - id
+      - importe_exigible
+      - importe_total
+      - notas_credito
+      - numero
+      - periodo
+      - referencia
+      - registro
+      - saldo_pendiente
+      - serie
+      - tipo_comprobante
+      - total_pagado
+    DireccionEnum:
+      enum:
+      - EGRESO
+      - INGRESO
+      type: string
+      description: |-
+        * `EGRESO` - Egreso (Pago a proveedor)
+        * `INGRESO` - Ingreso (Cobro de cliente)
+    EntidadEnum:
+      enum:
+      - BCP
+      - BBVA
+      - INTERBANK
+      - SCOTIABANK
+      - YAPE
+      - PLIN
+      - BANBIF
+      - PICHINCHA
+      - BN
+      - OTRO
+      type: string
+      description: |-
+        * `BCP` - BCP
+        * `BBVA` - BBVA
+        * `INTERBANK` - Interbank
+        * `SCOTIABANK` - Scotiabank
+        * `YAPE` - Yape
+        * `PLIN` - Plin
+        * `BANBIF` - BanBif
+        * `PICHINCHA` - Banco Pichincha
+        * `BN` - Banco de la Nación
+        * `OTRO` - Otro
+    EntidadTipoEnum:
+      enum:
+      - VOUCHER
+      - COMPROBANTE
+      type: string
+      description: |-
+        * `VOUCHER` - Voucher
+        * `COMPROBANTE` - Comprobante
+    EstadoConciliacionEnum:
+      enum:
+      - PENDIENTE
+      - PARCIAL
+      - CONCILIADO
+      - REVISION_MANUAL
+      type: string
+      description: |-
+        * `PENDIENTE` - Pendiente
+        * `PARCIAL` - Parcial
+        * `CONCILIADO` - Conciliado
+        * `REVISION_MANUAL` - Revisión manual
+    EstadoPagoEnum:
+      enum:
+      - PENDIENTE
+      - PARCIAL
+      - CONCILIADO
+      - ANULADO
+      type: string
+      description: |-
+        * `PENDIENTE` - Pendiente
+        * `PARCIAL` - Parcial
+        * `CONCILIADO` - Conciliado
+        * `ANULADO` - Anulado
+    EstadoSunatEnum:
+      enum:
+      - VIGENTE
+      - ANULADO
+      - RECTIFICADO
+      type: string
+      description: |-
+        * `VIGENTE` - Vigente
+        * `ANULADO` - Anulado
+        * `RECTIFICADO` - Rectificado
+    JobEnum:
+      enum:
+      - sire
+      - vouchers
+      - reconcile
+      type: string
+      description: |-
+        * `sire` - sire
+        * `vouchers` - vouchers
+        * `reconcile` - reconcile
+    JobRun:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        job_name:
+          type: string
+          maxLength: 64
+        estado:
+          $ref: '#/components/schemas/JobRunEstadoEnum'
+        registros_procesados:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        detalle:
+          type: string
+          nullable: true
+        alerta_enviada:
+          type: boolean
+        iniciado_en:
+          type: string
+          format: date-time
+        finalizado_en:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - id
+      - job_name
+    JobRunEstadoEnum:
+      enum:
+      - RUNNING
+      - OK
+      - ADVERTENCIA
+      - ERROR
+      type: string
+      description: |-
+        * `RUNNING` - En ejecución
+        * `OK` - OK
+        * `ADVERTENCIA` - Advertencia
+        * `ERROR` - Error
+    Login:
+      type: object
+      properties:
+        username:
+          type: string
+          maxLength: 150
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - password
+      - username
+    ManualReconcile:
+      type: object
+      properties:
+        comprobante_id:
+          type: integer
+          minimum: 1
+        monto_aplicado:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        version:
+          type: integer
+          minimum: 1
+        observacion:
+          type: string
+          default: ''
+          maxLength: 255
+      required:
+      - comprobante_id
+      - monto_aplicado
+      - version
+    MetodoEnum:
+      enum:
+      - AUTOMATICO
+      - MANUAL
+      type: string
+      description: |-
+        * `AUTOMATICO` - Automático
+        * `MANUAL` - Manual
+    MonedaVoucherEnum:
+      enum:
+      - PEN
+      - USD
+      type: string
+      description: |-
+        * `PEN` - Soles (PEN)
+        * `USD` - Dólares (USD)
+    NullEnum:
+      enum:
+      - null
+    PatchedCompanyWrite:
+      type: object
+      properties:
+        ruc:
+          type: string
+          maxLength: 11
+        razon_social:
+          type: string
+          maxLength: 255
+        client_id:
+          type: string
+          writeOnly: true
+        client_secret:
+          type: string
+          writeOnly: true
+        usuario_sol:
+          type: string
+          writeOnly: true
+        clave_sol:
+          type: string
+          writeOnly: true
+        activo:
+          type: boolean
+          default: true
+    PaymentAllocation:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        comprobante_id:
+          type: integer
+          readOnly: true
+        comprobante_referencia:
+          type: string
+          readOnly: true
+        comprobante_contraparte:
+          type: string
+          readOnly: true
+        voucher_id:
+          type: integer
+          readOnly: true
+        voucher_entidad:
+          type: string
+          readOnly: true
+        voucher_operacion:
+          type: string
+          readOnly: true
+        voucher_fecha:
+          type: string
+          format: date
+          readOnly: true
+        moneda_comprobante:
+          $ref: '#/components/schemas/MonedaVoucherEnum'
+        moneda_voucher:
+          $ref: '#/components/schemas/MonedaVoucherEnum'
+        monto_aplicado:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        monto_voucher_aplicado:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        tipo_cambio_aplicado:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,4})?$
+          nullable: true
+        score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        metodo:
+          $ref: '#/components/schemas/MetodoEnum'
+        observacion:
+          type: string
+          nullable: true
+          maxLength: 255
+        activa:
+          type: boolean
+          nullable: true
+        creado_por_username:
+          type: string
+          readOnly: true
+        creado_en:
+          type: string
+          format: date-time
+          readOnly: true
+        anulada_at:
+          type: string
+          format: date-time
+          nullable: true
+        anulada_por_username:
+          type: string
+          readOnly: true
+        motivo_anulacion:
+          type: string
+          nullable: true
+          maxLength: 255
+      required:
+      - anulada_por_username
+      - comprobante_contraparte
+      - comprobante_id
+      - comprobante_referencia
+      - creado_en
+      - creado_por_username
+      - id
+      - monto_aplicado
+      - monto_voucher_aplicado
+      - voucher_entidad
+      - voucher_fecha
+      - voucher_id
+      - voucher_operacion
+    RegistroEnum:
+      enum:
+      - COMPRA
+      - VENTA
+      type: string
+      description: |-
+        * `COMPRA` - RCE (Compras)
+        * `VENTA` - RVIE (Ventas)
+    ResolveReview:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - version
+    ReviewQueueItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        entidad_tipo:
+          $ref: '#/components/schemas/EntidadTipoEnum'
+        entidad_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        motivo:
+          type: string
+          maxLength: 255
+        candidatos_json:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          nullable: true
+          description: Enriquece cada candidato con monto_sugerido calculado en Decimal
+            en el servidor.
+          readOnly: true
+        resuelto:
+          type: boolean
+        version:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        resuelto_en:
+          type: string
+          format: date-time
+          nullable: true
+        resuelto_por_username:
+          type: string
+          readOnly: true
+        creado_en:
+          type: string
+          format: date-time
+          readOnly: true
+        voucher:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+      required:
+      - candidatos_json
+      - creado_en
+      - entidad_id
+      - entidad_tipo
+      - id
+      - motivo
+      - resuelto_por_username
+      - voucher
+    TriggerJob:
+      type: object
+      properties:
+        job:
+          $ref: '#/components/schemas/JobEnum'
+        periodo:
+          type: string
+          pattern: ^\d{4}(0[1-9]|1[0-2])$
+      required:
+      - job
+    Voucher:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        file_sha256:
+          type: string
+          maxLength: 64
+        direccion:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/DireccionEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        entidad:
+          $ref: '#/components/schemas/EntidadEnum'
+        numero_operacion:
+          type: string
+          nullable: true
+          maxLength: 40
+        fecha_pago:
+          type: string
+          format: date
+        moneda:
+          $ref: '#/components/schemas/MonedaVoucherEnum'
+        monto:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        saldo_disponible:
+          type: string
+          readOnly: true
+        titular_origen_destino:
+          type: string
+          nullable: true
+          maxLength: 255
+        cuenta_destino_masked:
+          type: string
+          nullable: true
+          maxLength: 40
+        validacion_ok:
+          type: boolean
+        estado_conciliacion:
+          $ref: '#/components/schemas/EstadoConciliacionEnum'
+        creado_en:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - creado_en
+      - entidad
+      - fecha_pago
+      - file_sha256
+      - id
+      - monto
+      - saldo_disponible
+    VoucherFileStatus:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nombre:
+          type: string
+          maxLength: 255
+        file_sha256:
+          type: string
+          maxLength: 64
+        mime_type:
+          type: string
+          maxLength: 100
+        tamano_bytes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        estado:
+          $ref: '#/components/schemas/VoucherFileStatusEstadoEnum'
+        detalle_error:
+          type: string
+          nullable: true
+          maxLength: 500
+        vouchers_count:
+          type: integer
+          readOnly: true
+        creado_en:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - creado_en
+      - file_sha256
+      - id
+      - mime_type
+      - nombre
+      - vouchers_count
+    VoucherFileStatusEstadoEnum:
+      enum:
+      - PENDIENTE
+      - PROCESADO
+      - RECHAZADO
+      type: string
+      description: |-
+        * `PENDIENTE` - Pendiente
+        * `PROCESADO` - Procesado
+        * `RECHAZADO` - Rechazado
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
