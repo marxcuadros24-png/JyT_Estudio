@@ -30,7 +30,7 @@
     min-height: 100dvh;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -59,8 +59,8 @@
 }
 
 .font-display {
-  font-family: "Host Grotesk", "Inter", system-ui, sans-serif;
-  letter-spacing: -0.025em;
+  font-family: "Newsreader", Georgia, serif;
+  letter-spacing: -0.02em;
 }
 
 .font-mono-data {

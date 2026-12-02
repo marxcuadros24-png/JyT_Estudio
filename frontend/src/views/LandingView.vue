@@ -60,7 +60,7 @@ const chapters = [
     step: "02",
     title: "Sincronización con SunatAuto",
     body: "Conectamos tus credenciales SOL cifradas para descargar RCE y RVIE y leer constancias bancarias con validación determinística.",
-    image: "/images/hero-office.jpg",
+    image: "/images/sire-sync.jpg",
     alt: "Estación de trabajo contable con reportes financieros y libros ordenados",
     mode: "ui" as const,
   },
@@ -727,8 +727,10 @@ onUnmounted(() => {
   --r-md: 10px;
   --r-btn: 8px;
   --nav-h: 72px;
+  --font-display: "Newsreader", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
 
-  font-family: "Host Grotesk", system-ui, sans-serif;
+  font-family: var(--font-sans);
   background-color: var(--p-bg);
   color: var(--p-ink);
   min-height: 100svh;
@@ -805,9 +807,10 @@ onUnmounted(() => {
 }
 
 .jyt-brand__name {
-  font-size: 18px;
+  font-family: var(--font-display);
+  font-size: 20px;
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
 }
 
 .jyt-nav__links {
@@ -1052,10 +1055,11 @@ onUnmounted(() => {
 }
 
 .jyt-h1 {
-  font-size: clamp(36px, 5vw, 68px);
+  font-family: var(--font-display);
+  font-size: clamp(38px, 5.2vw, 68px);
   font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.04em;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
   color: var(--p-ink);
 }
 
@@ -1139,10 +1143,11 @@ onUnmounted(() => {
 }
 
 .jyt-h2 {
-  font-size: clamp(28px, 3.2vw, 44px);
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.4vw, 46px);
   font-weight: 400;
   line-height: 1.12;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.022em;
   color: var(--p-ink);
 }
 
@@ -1159,10 +1164,11 @@ onUnmounted(() => {
 }
 
 .jyt-h3 {
-  font-size: 20px;
+  font-family: var(--font-display);
+  font-size: 22px;
   font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
   color: var(--p-ink);
 }
 
@@ -1395,9 +1401,10 @@ onUnmounted(() => {
 
 .jyt-step__title {
   display: block;
-  font-size: 19px;
+  font-family: var(--font-display);
+  font-size: 22px;
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
 }
 
 .jyt-step__body {
@@ -1525,10 +1532,11 @@ onUnmounted(() => {
 }
 
 .jyt-close-type__h {
-  font-size: clamp(24px, 3vw, 34px);
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.2vw, 38px);
   font-weight: 400;
   line-height: 1.12;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 .jyt-footer-cols {
