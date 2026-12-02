@@ -1,0 +1,2 @@
+RUC|Apellidos y Nombres o Razón social|Periodo|CAR SUNAT|Fecha de emisión|Fecha Vcto/Pago|Tipo CP/Doc.|Serie del CDP|Año|Nro CP o Doc. Nro Inicial (Rango)|Nro Final (Rango)|Tipo Doc Identidad|Nro Doc Identidad|Apellidos Nombres/ Razón Social|BI Gravado DG|IGV / IPM DG|Total CP|Moneda|Tipo de Cambio
+20131312955|JYT ESTUDIO CONTABLE SAC|202611||05/11/2026|05/12/2026|01|E001||00000456||6|20509876543|PROVEEDOR CLOUD S.R.L.|200.00|36.00|236.00|USD|3.7540
