@@ -1,0 +1,91 @@
+name: sunat-auto
+
+x-app-common: &app-common
+  build:
+    context: .
+    target: runtime
+  image: sunat-auto:1.0
+  restart: unless-stopped
+  env_file:
+    - path: .env
+      required: false
+  security_opt:
+    - no-new-privileges:true
+  environment:
+    DB_ENGINE: mysql
+    MYSQL_HOST: mysql
+    MYSQL_PORT: "3306"
+    VOUCHERS_INBOX_DIR: /app/data/vouchers/inbox
+    VOUCHERS_ARCHIVE_DIR: /app/data/vouchers/archive
+    REPORTS_OUTPUT_DIR: /app/data/reports
+  depends_on:
+    mysql:
+      condition: service_healthy
+  networks:
+    - backend
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Defina MYSQL_ROOT_PASSWORD en .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-sunat_auto}
+      MYSQL_USER: ${MYSQL_USER:?Defina MYSQL_USER en .env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Defina MYSQL_PASSWORD en .env}
+      TZ: UTC
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - backend
+
+  app-scheduler:
+    <<: *app-common
+    volumes:
+      - ./data/vouchers/inbox:/app/data/vouchers/inbox:ro
+      - ./data/vouchers/archive:/app/data/vouchers/archive
+      - ./data/reports:/app/data/reports
+    command: ["run_scheduler"]
+
+  web:
+    <<: *app-common
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data/reports:/app/data/reports
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/admin/login/', timeout=3)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    entrypoint: ["gunicorn"]
+    command:
+      - config.wsgi:application
+      - --bind=0.0.0.0:8000
+      - --workers=2
+      - --timeout=60
+      - --access-logfile=-
+
+volumes:
+  mysql_data:
+
+networks:
+  backend:
+    driver: bridge

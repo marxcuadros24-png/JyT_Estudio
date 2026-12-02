@@ -1,0 +1,16 @@
+# Solo desarrollo: expone MySQL en localhost y habilita hot-reload en web.
+# Uso: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+services:
+  mysql:
+    ports:
+      - "127.0.0.1:3306:3306"
+
+  web:
+    entrypoint: ["python", "manage.py"]
+    environment:
+      DJANGO_DEBUG: "True"
+    volumes:
+      - ./apps:/app/apps
+      - ./config:/app/config
+      - ./data/reports:/app/data/reports
+    command: ["runserver", "0.0.0.0:8000"]
