@@ -11,6 +11,7 @@ import { computed, onUnmounted, ref, watch } from "vue";
 import { api, ApiError, isAbortError } from "../api/client";
 import StateBanner from "../components/StateBanner.vue";
 import StatusBadge from "../components/StatusBadge.vue";
+import DashboardSkeleton from "../components/skeletons/DashboardSkeleton.vue";
 import { useAppStore } from "../stores/app";
 import type { DashboardData, JobRun } from "../types/api";
 import { formatDateTime, formatMoney } from "../utils/format";
@@ -181,13 +182,7 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <div v-if="loading && !data" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div v-for="n in 4" :key="n" class="surface-card h-28 animate-pulse p-4">
-          <div class="h-3 w-24 rounded bg-slate-200" />
-          <div class="mt-4 h-7 w-36 rounded bg-slate-200" />
-          <div class="mt-3 h-3 w-20 rounded bg-slate-100" />
-        </div>
-      </div>
+      <DashboardSkeleton v-if="loading && !data" />
 
       <div v-else-if="data" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="surface-card p-4">
