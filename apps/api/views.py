@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import re
 import threading
-import traceback
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -106,6 +106,7 @@ class AuthCsrfView(APIView):
 
 class AuthLoginView(APIView):
     permission_classes = [permissions.AllowAny]
+    throttle_scope = "login"
 
     @extend_schema(request=LoginSerializer, responses={200: OpenApiTypes.OBJECT})
     def post(self, request: Request) -> Response:
@@ -221,7 +222,7 @@ class CompanyDetailView(APIView):
         responses={200: CompanySerializer},
     )
     def patch(self, request: Request, company_id: int) -> Response:
-        company = get_authorized_company(request.user, company_id, require_write=True)
+        company = get_authorized_company(request.user, company_id, require_admin=True)
         serializer = CompanyWriteSerializer(instance=company, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
@@ -430,8 +431,14 @@ class VoucherUploadView(APIView):
         if uploaded is None:
             return Response({"detail": "Debe adjuntar un archivo en el campo 'file'."}, status=400)
 
-        content = uploaded.read()
         max_bytes = int(settings.VOUCHER_MAX_FILE_MB) * 1_048_576
+        if uploaded.size is not None and (uploaded.size == 0 or uploaded.size > max_bytes):
+            return Response(
+                {"detail": f"Archivo vacío o excede el límite de {settings.VOUCHER_MAX_FILE_MB} MB."},
+                status=400,
+            )
+
+        content = uploaded.read(max_bytes + 1)
         if not content or len(content) > max_bytes:
             return Response(
                 {"detail": f"Archivo vacío o excede el límite de {settings.VOUCHER_MAX_FILE_MB} MB."},
@@ -468,13 +475,14 @@ class VoucherUploadView(APIView):
             Path(settings.VOUCHERS_ARCHIVE_DIR) / company.ruc / f"{today.year:04d}" / f"{today.month:02d}"
         )
         target_dir.mkdir(parents=True, exist_ok=True)
-        backup_path = target_dir / f"{sha256[:12]}_{Path(uploaded.name).name}"
+        safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", Path(uploaded.name).name)[:180] or "voucher"
+        backup_path = target_dir / f"{sha256[:12]}_{safe_name}"
         backup_path.write_bytes(content)
 
         vfile = VoucherFile.objects.create(
             company=company,
             file_sha256=sha256,
-            nombre=Path(uploaded.name).name[:255],
+            nombre=safe_name[:255],
             storage_uri=str(backup_path)[:500],
             mime_type=real_mime,
             tamano_bytes=len(content),
@@ -701,10 +709,11 @@ def _run_background_job(run_id: int, company_id: int, job_type: str, periodo: st
         run.save()
     except Exception as exc:
         logger.exception("Job asíncrono #%s (%s) falló", run_id, job_type)
+        summary = f"{type(exc).__name__}: {exc}"
         JobRun.objects.filter(pk=run_id).update(
             estado=EstadoJobRun.ERROR,
-            detalle=f"{type(exc).__name__}: {exc}\n{traceback.format_exc(limit=10)}"[:4000],
-            error_fingerprint=compute_error_fingerprint(job_type, f"{type(exc).__name__}: {exc}"),
+            detalle=summary[:1000],
+            error_fingerprint=compute_error_fingerprint(job_type, summary),
             finalizado_en=timezone.now(),
         )
     finally:
@@ -789,7 +798,12 @@ class ExcelReportDownloadView(APIView):
     @extend_schema(responses={200: OpenApiTypes.BINARY})
     def get(self, request: Request, company_id: int) -> HttpResponse:
         company = get_authorized_company(request.user, company_id)
-        periodo = request.query_params.get("periodo") or None
+        periodo = (request.query_params.get("periodo") or "").strip() or None
+        if periodo is not None and not re.fullmatch(r"\d{6}", periodo):
+            return Response(
+                {"detail": "El parámetro 'periodo' debe tener formato YYYYMM."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         registro = request.query_params.get("registro") or None
         estado_pago = request.query_params.get("estado_pago") or None
         moneda = request.query_params.get("moneda") or None
