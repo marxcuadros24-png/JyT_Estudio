@@ -15,7 +15,11 @@ load_dotenv(BASE_DIR / ".env")
 _INSECURE_DEFAULT_SECRET_KEY = "dev-only-insecure-secret-key-change-me"
 DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() in ("1", "true", "yes")
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", _INSECURE_DEFAULT_SECRET_KEY)
-if not DEBUG and (not SECRET_KEY or SECRET_KEY == _INSECURE_DEFAULT_SECRET_KEY or "cambiar" in SECRET_KEY.lower()):
+if not DEBUG and (
+    not SECRET_KEY
+    or SECRET_KEY == _INSECURE_DEFAULT_SECRET_KEY
+    or "cambiar" in SECRET_KEY.lower()
+):
     raise ImproperlyConfigured(
         "DJANGO_SECRET_KEY debe configurarse con una clave segura cuando DJANGO_DEBUG=False."
     )
