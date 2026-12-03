@@ -32,15 +32,21 @@ def get_authorized_company(
     company_id: int,
     *,
     require_write: bool = False,
+    require_admin: bool = False,
 ) -> Company:
-    """Valida que la empresa exista y que el usuario tenga membresía (y rol de escritura si aplica)."""
-    company = get_object_or_404(Company, pk=company_id)
+    """Valida membresía y rol sin filtrar si un company_id inexistente o ajeno existe."""
     if user.is_superuser:
-        return company
+        return get_object_or_404(Company, pk=company_id)
 
-    membership = CompanyMembership.objects.filter(user=user, company=company).first()
+    membership = (
+        CompanyMembership.objects.select_related("company")
+        .filter(user=user, company_id=company_id)
+        .first()
+    )
     if membership is None:
         raise PermissionDenied("No tiene permisos para acceder a esta empresa.")
+    if require_admin and membership.rol != RolEmpresa.ADMIN:
+        raise PermissionDenied("Solo administradores de esta empresa pueden realizar esta acción.")
     if require_write and not membership.can_write:
         raise PermissionDenied("Su rol en esta empresa es de solo lectura.")
-    return company
+    return membership.company
