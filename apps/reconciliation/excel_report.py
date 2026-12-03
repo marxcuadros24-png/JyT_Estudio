@@ -9,6 +9,7 @@ Hojas:
 from __future__ import annotations
 
 import io
+import re
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -113,8 +114,10 @@ def export_company_report(
 
 
 def default_report_filename(company: Company, *, periodo: str | None = None) -> str:
-    suffix = periodo or date.today().strftime("%Y%m%d")
-    return f"reporte_contable_{company.ruc}_{suffix}.xlsx"
+    safe_ruc = re.sub(r"[^0-9]", "", company.ruc)
+    raw_suffix = periodo or date.today().strftime("%Y%m%d")
+    safe_suffix = re.sub(r"[^A-Za-z0-9_-]", "", raw_suffix) or date.today().strftime("%Y%m%d")
+    return f"reporte_contable_{safe_ruc}_{safe_suffix}.xlsx"
 
 
 def _populate_conciliados(
