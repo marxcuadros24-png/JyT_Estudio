@@ -171,3 +171,49 @@ def test_api_rbac_optimistic_lock_excel_injection_and_magic_bytes() -> None:
     assert cancel.status_code == 200
     comp.refresh_from_db()
     assert comp.estado_pago == EstadoPagoComprobante.PENDIENTE
+
+
+@pytest.mark.django_db
+def test_api_security_hardening_regressions() -> None:
+    user_model = get_user_model()
+    admin_user = user_model.objects.create_user(username="sec_admin", password="Password123!", is_staff=True)
+    contador_user = user_model.objects.create_user(username="sec_contador", password="Password123!")
+    outsider_user = user_model.objects.create_user(username="sec_outsider", password="Password123!")
+
+    company = Company(ruc="20131312955", razon_social="EMPRESA SEGURA S.A.C.")
+    company.set_sunat_credentials(
+        client_id="cid-sec",
+        client_secret="secret-sec",
+        usuario_sol="MODDATOS",
+        clave_sol="clave-sec",
+    )
+    company.save()
+    CompanyMembership.objects.create(user=admin_user, company=company, rol=RolEmpresa.ADMIN)
+    CompanyMembership.objects.create(user=contador_user, company=company, rol=RolEmpresa.CONTADOR)
+
+    # 1) CONTADOR no puede rotar credenciales ni desactivar la empresa (solo ADMIN)
+    contador_client = APIClient()
+    contador_client.force_authenticate(user=contador_user)
+    patch_denied = contador_client.patch(
+        f"/api/v1/companies/{company.pk}/", {"activo": False}, format="json"
+    )
+    assert patch_denied.status_code == 403
+
+    admin_client = APIClient()
+    admin_client.force_authenticate(user=admin_user)
+    patch_ok = admin_client.patch(
+        f"/api/v1/companies/{company.pk}/", {"razon_social": "EMPRESA ACTUALIZADA S.A.C."}, format="json"
+    )
+    assert patch_ok.status_code == 200
+
+    # 2) Sin enumeración de company_id: misma respuesta 403 exista o no el ID
+    outsider_client = APIClient()
+    outsider_client.force_authenticate(user=outsider_user)
+    assert outsider_client.get(f"/api/v1/companies/{company.pk}/dashboard/").status_code == 403
+    assert outsider_client.get("/api/v1/companies/999999/dashboard/").status_code == 403
+
+    # 3) Periodo inválido en exportación Excel rechazado con 400 (evita inyección en Content-Disposition)
+    bad_excel = admin_client.get(
+        f'/api/v1/companies/{company.pk}/reports/excel/?periodo=202611";filename="evil.xlsx'
+    )
+    assert bad_excel.status_code == 400
