@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, defineAsyncComponent } from "vue";
 import { useRoute } from "vue-router";
-import AppShell from "./components/AppShell.vue";
+
+const AppShell = defineAsyncComponent(() => import("./components/AppShell.vue"));
 
 const route = useRoute();
 const isPublicPage = computed(() => Boolean(route.meta.public));
