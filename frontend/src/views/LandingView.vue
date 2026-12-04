@@ -52,7 +52,7 @@ const chapters = [
     step: "01",
     title: "Diagnóstico tributario inicial",
     body: "Revisamos tus declaraciones previas, propuestas SIRE y cuentas bancarias para ordenar el calendario mensual sin contingencias.",
-    image: "/images/advisory-meeting.jpg",
+    image: "/images/advisory-meeting.webp",
     alt: "Contador senior de JyT revisando estados financieros junto a una empresaria en oficina",
     mode: "photo" as const,
   },
@@ -60,7 +60,7 @@ const chapters = [
     step: "02",
     title: "Sincronización con SunatAuto",
     body: "Conectamos tus credenciales SOL cifradas para descargar RCE y RVIE y leer constancias bancarias con validación determinística.",
-    image: "/images/sire-sync.jpg",
+    image: "/images/sire-sync.webp",
     alt: "Estación de trabajo contable con reportes financieros y libros ordenados",
     mode: "ui" as const,
   },
@@ -68,7 +68,7 @@ const chapters = [
     step: "03",
     title: "Cierre mensual y reporte gerencial",
     body: "Cada cruce queda trazado en tu panel web. Apruebas casos en revisión y exportas el libro conciliado en Excel en cualquier momento.",
-    image: "/images/hero-office.jpg",
+    image: "/images/hero-office.webp",
     alt: "Escritorio financiero con reportes listos para cierre mensual",
     mode: "photo" as const,
   },
@@ -166,7 +166,7 @@ onUnmounted(() => {
 
         <a href="#top" class="jyt-brand">
           <img
-            src="/logo-jyt.jpg"
+            src="/logo-jyt.webp"
             alt="JyT Estudio Contable"
             width="36"
             height="36"
@@ -212,7 +212,7 @@ onUnmounted(() => {
                 </div>
                 <div class="jyt-mega__photo">
                   <img
-                    src="/images/advisory-meeting.jpg"
+                    src="/images/advisory-meeting.webp"
                     alt="Sesión de asesoría contable en JyT Estudio Contable"
                     width="480"
                     height="320"
@@ -279,7 +279,7 @@ onUnmounted(() => {
       <!-- Pantalla 1: Hero photo (full-bleed photograph, solid box on calm left side, no scrim) -->
       <section class="jyt-hero" aria-labelledby="hero-h">
         <img
-          src="/images/hero-office.jpg"
+          src="/images/hero-office.webp"
           alt="Escritorio ejecutivo de JyT Estudio Contable con reportes financieros ordenados"
           width="1920"
           height="1080"
@@ -592,7 +592,7 @@ onUnmounted(() => {
           <div class="jyt-footer-brand">
             <a href="#top" class="jyt-brand jyt-brand--inv">
               <img
-                src="/logo-jyt.jpg"
+                src="/logo-jyt.webp"
                 alt="JyT Estudio Contable"
                 width="36"
                 height="36"

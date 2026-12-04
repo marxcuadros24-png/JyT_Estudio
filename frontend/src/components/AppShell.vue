@@ -69,7 +69,7 @@ async function handleLogout(): Promise<void> {
       <div class="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3.5">
         <RouterLink to="/" class="flex min-w-0 items-center gap-3" title="Volver al sitio web">
           <img
-            src="/logo-jyt.jpg"
+            src="/logo-jyt.webp"
             alt="JyT Estudio Contable"
             width="36"
             height="36"
