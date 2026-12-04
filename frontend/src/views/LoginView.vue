@@ -32,11 +32,11 @@ async function onSubmit(): Promise<void> {
     <div class="flex flex-col justify-between p-6 sm:p-10 lg:col-span-5 lg:p-14">
       <RouterLink to="/" class="inline-flex min-h-[44px] items-center gap-3 self-start">
         <img
-          src="/logo-jyt.jpg"
+          src="/logo-jyt.webp"
           alt="JyT Estudio Contable"
           width="36"
           height="36"
-          fetchpriority="high"
+          decoding="async"
           class="h-9 w-9 rounded-md border border-[var(--border-subtle)] bg-white object-contain"
         />
         <span class="font-display text-base font-medium text-[var(--text-primary)]">
@@ -109,10 +109,12 @@ async function onSubmit(): Promise<void> {
 
     <div class="hidden border-l border-[var(--border-subtle)] bg-[var(--bg-subtle)] lg:col-span-7 lg:block">
       <img
-        src="/images/hero-office.jpg"
+        src="/images/hero-office.webp"
         alt="Escritorio financiero de JyT Estudio Contable"
         width="1280"
         height="720"
+        fetchpriority="high"
+        decoding="async"
         class="h-full w-full object-cover"
       />
     </div>

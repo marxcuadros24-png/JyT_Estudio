@@ -16,11 +16,13 @@ import {
 import { ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { api } from "../api/client";
+import { useRoutePrefetch } from "../composables/useQueries";
 import { useAppStore } from "../stores/app";
 
 const route = useRoute();
 const router = useRouter();
 const { state, activeCompany, selectCompany, setPeriodo, logout } = useAppStore();
+const { prefetchForPath } = useRoutePrefetch();
 const mobileMoreOpen = ref(false);
 
 const navItems = [
@@ -67,11 +69,11 @@ async function handleLogout(): Promise<void> {
       <div class="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3.5">
         <RouterLink to="/" class="flex min-w-0 items-center gap-3" title="Volver al sitio web">
           <img
-            src="/logo-jyt.jpg"
+            src="/logo-jyt.webp"
             alt="JyT Estudio Contable"
             width="36"
             height="36"
-            fetchpriority="high"
+            decoding="async"
             class="h-9 w-9 shrink-0 rounded-md border border-[var(--border-subtle)] bg-white object-contain"
           />
           <div class="min-w-0">
@@ -118,6 +120,8 @@ async function handleLogout(): Promise<void> {
               ? 'bg-[var(--accent-soft)] text-[var(--accent-primary)]'
               : 'text-[var(--text-secondary)] hover:bg-[var(--bg-canvas)] hover:text-[var(--text-primary)]'
           "
+          @mouseenter="prefetchForPath(item.to, activeCompany?.id ?? null)"
+          @focus="prefetchForPath(item.to, activeCompany?.id ?? null)"
         >
           <component :is="item.icon" class="h-4 w-4 shrink-0" :stroke-width="1.75" />
           <span class="truncate">{{ item.label }}</span>

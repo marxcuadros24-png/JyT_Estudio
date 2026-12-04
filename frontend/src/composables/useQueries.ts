@@ -66,3 +66,24 @@ export function useCancelAllocationMutation(companyId: Ref<number | null>) {
     },
   });
 }
+
+export function useRoutePrefetch() {
+  const qc = useQueryClient();
+
+  function prefetchForPath(path: string, companyId: number | null): void {
+    if (companyId === null) return;
+    if (path === "/app/revision") {
+      void qc.prefetchQuery({
+        queryKey: ["review-queue", companyId],
+        queryFn: ({ signal }) => api.listReviewQueue(companyId, false, signal),
+      });
+    } else if (path === "/app/conciliaciones") {
+      void qc.prefetchQuery({
+        queryKey: ["allocations", companyId, true],
+        queryFn: ({ signal }) => api.listAllocations(companyId, true, signal),
+      });
+    }
+  }
+
+  return { prefetchForPath };
+}

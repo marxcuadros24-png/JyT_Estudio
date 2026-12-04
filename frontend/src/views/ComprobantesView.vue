@@ -4,6 +4,7 @@ import { computed, onUnmounted, ref, watch } from "vue";
 import { api, ApiError, isAbortError } from "../api/client";
 import StateBanner from "../components/StateBanner.vue";
 import StatusBadge from "../components/StatusBadge.vue";
+import TableSkeleton from "../components/skeletons/TableSkeleton.vue";
 import { useAppStore } from "../stores/app";
 import type { Comprobante } from "../types/api";
 import { formatMoney, isNonZeroDecimal } from "../utils/format";
@@ -157,9 +158,7 @@ onUnmounted(() => controller?.abort());
 
     <StateBanner v-if="errorMsg" :message="errorMsg" @retry="load" />
 
-    <div v-if="loading" class="surface-card space-y-3 p-4">
-      <div v-for="n in 6" :key="n" class="h-10 animate-pulse rounded bg-slate-100" />
-    </div>
+    <TableSkeleton v-if="loading" :rows="6" :columns="6" />
 
     <div v-else-if="items.length === 0" class="surface-card flex flex-col items-center p-10 text-center">
       <FileText class="mb-2 h-8 w-8 text-[var(--text-secondary)]" :stroke-width="1.5" />

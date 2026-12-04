@@ -62,10 +62,14 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
   const { state, initSession } = useAppStore();
+  const isPublic = Boolean(to.meta.public);
   if (!state.authChecked) {
+    if (to.name === "landing") {
+      void initSession();
+      return true;
+    }
     await initSession();
   }
-  const isPublic = Boolean(to.meta.public);
   if (!state.user && !isPublic) {
     return { name: "login" };
   }

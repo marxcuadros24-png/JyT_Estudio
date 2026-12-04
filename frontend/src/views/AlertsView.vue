@@ -4,6 +4,7 @@ import { onUnmounted, ref, watch } from "vue";
 import { api, ApiError, isAbortError } from "../api/client";
 import StateBanner from "../components/StateBanner.vue";
 import StatusBadge from "../components/StatusBadge.vue";
+import TableSkeleton from "../components/skeletons/TableSkeleton.vue";
 import { useAppStore } from "../stores/app";
 import type { AlertsData } from "../types/api";
 import { formatDateTime } from "../utils/format";
@@ -48,9 +49,7 @@ onUnmounted(() => controller?.abort());
 
     <StateBanner v-if="errorMsg" :message="errorMsg" @retry="load" />
 
-    <div v-if="loading" class="surface-card space-y-3 p-4">
-      <div v-for="n in 4" :key="n" class="h-12 animate-pulse rounded bg-slate-100" />
-    </div>
+    <TableSkeleton v-if="loading" :rows="4" :columns="4" />
 
     <template v-else-if="data">
       <div

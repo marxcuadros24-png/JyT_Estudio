@@ -4,6 +4,7 @@ import { computed, ref } from "vue";
 import { ApiError } from "../api/client";
 import StateBanner from "../components/StateBanner.vue";
 import StatusBadge from "../components/StatusBadge.vue";
+import TableSkeleton from "../components/skeletons/TableSkeleton.vue";
 import { useAllocationsQuery, useCancelAllocationMutation } from "../composables/useQueries";
 import { useAppStore } from "../stores/app";
 import type { PaymentAllocation } from "../types/api";
@@ -72,9 +73,7 @@ async function confirmCancel(): Promise<void> {
 
     <StateBanner v-if="displayError" :message="displayError" @retry="query.refetch()" />
 
-    <div v-if="query.isPending.value" class="surface-card space-y-3 p-4">
-      <div v-for="n in 5" :key="n" class="h-10 animate-pulse rounded bg-slate-100" />
-    </div>
+    <TableSkeleton v-if="query.isPending.value" :rows="5" :columns="6" />
 
     <div v-else-if="items.length === 0" class="surface-card flex flex-col items-center p-10 text-center">
       <CheckCircle2 class="mb-2 h-8 w-8 text-[var(--text-secondary)]" :stroke-width="1.5" />
