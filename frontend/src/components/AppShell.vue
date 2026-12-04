@@ -73,7 +73,7 @@ async function handleLogout(): Promise<void> {
             alt="JyT Estudio Contable"
             width="36"
             height="36"
-            fetchpriority="high"
+            decoding="async"
             class="h-9 w-9 shrink-0 rounded-md border border-[var(--border-subtle)] bg-white object-contain"
           />
           <div class="min-w-0">

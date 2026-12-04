@@ -170,7 +170,7 @@ onUnmounted(() => {
             alt="JyT Estudio Contable"
             width="36"
             height="36"
-            fetchpriority="high"
+            decoding="async"
             class="jyt-brand__img"
           />
           <span class="jyt-brand__name">JyT Estudio Contable</span>
@@ -284,6 +284,7 @@ onUnmounted(() => {
           width="1920"
           height="1080"
           fetchpriority="high"
+          decoding="async"
           class="jyt-hero__bg"
         />
         <div class="jyt-wrap jyt-hero__wrap">
@@ -596,6 +597,7 @@ onUnmounted(() => {
                 width="36"
                 height="36"
                 loading="lazy"
+                decoding="async"
                 class="jyt-brand__img"
               />
               <span class="jyt-brand__name">JyT Estudio Contable</span>

@@ -36,7 +36,7 @@ async function onSubmit(): Promise<void> {
           alt="JyT Estudio Contable"
           width="36"
           height="36"
-          fetchpriority="high"
+          decoding="async"
           class="h-9 w-9 rounded-md border border-[var(--border-subtle)] bg-white object-contain"
         />
         <span class="font-display text-base font-medium text-[var(--text-primary)]">
@@ -113,6 +113,8 @@ async function onSubmit(): Promise<void> {
         alt="Escritorio financiero de JyT Estudio Contable"
         width="1280"
         height="720"
+        fetchpriority="high"
+        decoding="async"
         class="h-full w-full object-cover"
       />
     </div>
