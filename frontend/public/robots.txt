@@ -1,0 +1,9 @@
+# Reemplazar https://jytestudiocontable.example por el dominio final de producción
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /login
+Disallow: /api/
+Disallow: /admin/
+
+Sitemap: https://jytestudiocontable.example/sitemap.xml
