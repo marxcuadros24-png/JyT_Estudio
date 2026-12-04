@@ -116,6 +116,129 @@ def compute_voucher_available(voucher: VoucherPago) -> Decimal:
     return max(_ZERO, (voucher.monto - usado).quantize(_CENT, rounding=ROUND_HALF_UP))
 
 
+def compute_comprobantes_balances_bulk(
+    comprobantes: Sequence[ComprobanteSunat],
+) -> dict[int, ComprobanteBalance]:
+    """Calcula saldos reales en O(1) queries (2 consultas totales) para evitar N+1 en listados y KPIs."""
+    result: dict[int, ComprobanteBalance] = {}
+    elegibles: list[ComprobanteSunat] = []
+    for comp in comprobantes:
+        if comp.estado_sunat == EstadoSunatComprobante.ANULADO or comp.tipo_comprobante in ("07", "08"):
+            result[comp.pk] = ComprobanteBalance(
+                importe_original=comp.importe_total,
+                notas_credito=_ZERO,
+                notas_debito=_ZERO,
+                tributos_netos=_ZERO,
+                importe_exigible=_ZERO,
+                total_pagado=_ZERO,
+                saldo_pendiente=_ZERO,
+            )
+        else:
+            elegibles.append(comp)
+
+    if not elegibles:
+        return result
+
+    comp_ids = [c.pk for c in elegibles]
+    company_ids = {c.company_id for c in elegibles}
+    series = {c.serie for c in elegibles}
+
+    pagados_qs = (
+        PaymentAllocation.objects.filter(comprobante_id__in=comp_ids, activa=True)
+        .values("comprobante_id")
+        .annotate(total=Sum("monto_aplicado"))
+    )
+    pagados_map: dict[int, Decimal] = {
+        row["comprobante_id"]: (row["total"] or _ZERO).quantize(_CENT, rounding=ROUND_HALF_UP)
+        for row in pagados_qs
+    }
+
+    notas_qs = (
+        ComprobanteSunat.objects.filter(
+            company_id__in=company_ids,
+            tipo_comprobante__in=["07", "08"],
+            doc_modificado_serie__in=series,
+        )
+        .exclude(estado_sunat=EstadoSunatComprobante.ANULADO)
+        .only(
+            "company_id",
+            "registro",
+            "ruc_contraparte",
+            "tipo_comprobante",
+            "importe_total",
+            "doc_modificado_tipo",
+            "doc_modificado_serie",
+            "doc_modificado_numero",
+        )
+    )
+    nc_map: dict[tuple[int, str, str, str, str, str], Decimal] = {}
+    nd_map: dict[tuple[int, str, str, str, str, str], Decimal] = {}
+    for doc in notas_qs:
+        key = (
+            doc.company_id,
+            doc.registro,
+            doc.ruc_contraparte,
+            doc.doc_modificado_tipo or "",
+            doc.doc_modificado_serie or "",
+            doc.doc_modificado_numero or "",
+        )
+        if doc.tipo_comprobante == "07":
+            nc_map[key] = nc_map.get(key, _ZERO) + abs(doc.importe_total)
+        elif doc.tipo_comprobante == "08":
+            nd_map[key] = nd_map.get(key, _ZERO) + abs(doc.importe_total)
+
+    for comp in elegibles:
+        key = (
+            comp.company_id,
+            comp.registro,
+            comp.ruc_contraparte,
+            comp.tipo_comprobante,
+            comp.serie,
+            comp.numero,
+        )
+        notas_credito = nc_map.get(key, _ZERO)
+        notas_debito = nd_map.get(key, _ZERO)
+        tributos_netos = comp.monto_percepcion - comp.monto_detraccion - comp.monto_retencion
+        importe_exigible = max(
+            _ZERO,
+            (comp.importe_total - notas_credito + notas_debito + tributos_netos).quantize(
+                _CENT, rounding=ROUND_HALF_UP
+            ),
+        )
+        total_pagado = pagados_map.get(comp.pk, _ZERO)
+        saldo = max(_ZERO, (importe_exigible - total_pagado).quantize(_CENT, rounding=ROUND_HALF_UP))
+        result[comp.pk] = ComprobanteBalance(
+            importe_original=comp.importe_total,
+            notas_credito=notas_credito,
+            notas_debito=notas_debito,
+            tributos_netos=tributos_netos,
+            importe_exigible=importe_exigible,
+            total_pagado=total_pagado,
+            saldo_pendiente=saldo,
+        )
+    return result
+
+
+def compute_vouchers_available_bulk(vouchers: Sequence[VoucherPago]) -> dict[int, Decimal]:
+    """Devuelve saldos disponibles de vouchers en 1 sola consulta agregada."""
+    if not vouchers:
+        return {}
+    ids = [v.pk for v in vouchers]
+    usados_qs = (
+        PaymentAllocation.objects.filter(voucher_id__in=ids, activa=True)
+        .values("voucher_id")
+        .annotate(total=Sum("monto_voucher_aplicado"))
+    )
+    usados_map: dict[int, Decimal] = {
+        row["voucher_id"]: (row["total"] or _ZERO).quantize(_CENT, rounding=ROUND_HALF_UP)
+        for row in usados_qs
+    }
+    return {
+        v.pk: max(_ZERO, (v.monto - usados_map.get(v.pk, _ZERO)).quantize(_CENT, rounding=ROUND_HALF_UP))
+        for v in vouchers
+    }
+
+
 def resolve_exchange_rate(
     *,
     fecha: date,
