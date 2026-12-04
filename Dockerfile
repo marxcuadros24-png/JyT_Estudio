@@ -30,7 +30,7 @@ COPY --chown=app:app config ./config
 COPY --chown=app:app apps ./apps
 
 RUN mkdir -p /app/data/vouchers/inbox /app/data/vouchers/archive /app/data/reports /app/staticfiles \
-    && DB_ENGINE=sqlite python manage.py collectstatic --noinput \
+    && DB_ENGINE=sqlite DJANGO_DEBUG=1 python manage.py collectstatic --noinput \
     && chown -R app:app /app/data /app/staticfiles
 
 USER app
