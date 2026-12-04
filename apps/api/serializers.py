@@ -69,9 +69,15 @@ class CompanySerializer(serializers.ModelSerializer):
         return last.iniciado_en.isoformat() if last else None
 
     def get_errores_recientes(self, obj: Company) -> int:
+        errors_map: dict[int, int] | None = self.context.get("_errors_count_map")
+        if errors_map is not None:
+            return errors_map.get(obj.pk, 0)
         return JobRun.objects.filter(company=obj, estado=EstadoJobRun.ERROR, alerta_enviada=False).count()
 
     def get_rol_usuario(self, obj: Company) -> str | None:
+        roles_map: dict[int, str | None] | None = self.context.get("_roles_map")
+        if roles_map is not None:
+            return roles_map.get(obj.pk)
         request = self.context.get("request")
         if request is None:
             return None
@@ -183,6 +189,9 @@ class VoucherSerializer(serializers.ModelSerializer):
         ]
 
     def get_saldo_disponible(self, obj: VoucherPago) -> str:
+        cache: dict[int, Decimal] | None = self.context.get("_available_cache")
+        if cache is not None and obj.pk in cache:
+            return str(cache[obj.pk])
         return str(compute_voucher_available(obj))
 
 
