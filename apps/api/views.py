@@ -13,7 +13,7 @@ from pathlib import Path
 from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.db import close_old_connections, transaction
-from django.db.models import Q, Sum
+from django.db.models import Count, Q, Sum
 from django.http import HttpResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
@@ -55,7 +55,8 @@ from apps.reconciliation.allocations import (
     AllocationRequest,
     apply_allocations,
     cancel_allocation,
-    compute_comprobante_balance,
+    compute_comprobantes_balances_bulk,
+    compute_vouchers_available_bulk,
     convert_amount,
     resolve_exchange_rate,
 )
@@ -162,7 +163,53 @@ class CompanyListCreateView(APIView):
         qs = authorized_companies_qs(request.user).order_by("id")
         if request.query_params.get("only_active") == "true":
             qs = qs.filter(activo=True)
-        return Response(CompanySerializer(qs, many=True, context={"request": request}).data)
+        companies = list(qs)
+        company_ids = [c.pk for c in companies]
+
+        last_sire_map: dict[int, JobRun | None] = {cid: None for cid in company_ids}
+        if company_ids:
+            for run in (
+                JobRun.objects.filter(company_id__in=company_ids, job_name="sire_sync")
+                .order_by("company_id", "-iniciado_en")
+                .only("id", "company_id", "estado", "iniciado_en")
+            ):
+                if last_sire_map[run.company_id] is None:
+                    last_sire_map[run.company_id] = run
+
+            errors_rows = (
+                JobRun.objects.filter(
+                    company_id__in=company_ids,
+                    estado=EstadoJobRun.ERROR,
+                    alerta_enviada=False,
+                )
+                .values("company_id")
+                .annotate(total=Count("id"))
+            )
+            errors_count_map = {row["company_id"]: row["total"] for row in errors_rows}
+
+            if request.user.is_superuser:
+                roles_map: dict[int, str | None] = {cid: RolEmpresa.ADMIN.value for cid in company_ids}
+            else:
+                memberships = CompanyMembership.objects.filter(
+                    user=request.user, company_id__in=company_ids
+                ).values_list("company_id", "rol")
+                roles_map = {cid: rol for cid, rol in memberships}
+        else:
+            errors_count_map = {}
+            roles_map = {}
+
+        return Response(
+            CompanySerializer(
+                companies,
+                many=True,
+                context={
+                    "request": request,
+                    "_last_sire_cache": last_sire_map,
+                    "_errors_count_map": errors_count_map,
+                    "_roles_map": roles_map,
+                },
+            ).data
+        )
 
     @extend_schema(
         operation_id="companies_create",
@@ -258,6 +305,7 @@ class CompanyDashboardView(APIView):
             )
             .exclude(estado_sunat=EstadoSunatComprobante.ANULADO)
             .exclude(tipo_comprobante__in=["07", "08"])
+            .defer("raw_data")
         )
         if periodo:
             allocs_qs = allocs_qs.filter(comprobante__periodo=periodo)
@@ -273,8 +321,10 @@ class CompanyDashboardView(APIView):
         pendiente_pen = _ZERO
         pendiente_usd = _ZERO
         pendientes_count = 0
-        for comp in comps_pend_qs:
-            bal = compute_comprobante_balance(comp)
+        pending_list = list(comps_pend_qs)
+        balances_map = compute_comprobantes_balances_bulk(pending_list)
+        for comp in pending_list:
+            bal = balances_map[comp.pk]
             if bal.saldo_pendiente <= _ZERO:
                 continue
             pendientes_count += 1
@@ -313,7 +363,7 @@ class ComprobanteListView(APIView):
     @extend_schema(responses={200: ComprobanteSerializer(many=True)})
     def get(self, request: Request, company_id: int) -> Response:
         company = get_authorized_company(request.user, company_id)
-        qs = ComprobanteSunat.objects.filter(company=company)
+        qs = ComprobanteSunat.objects.filter(company=company).defer("raw_data")
 
         registro = request.query_params.get("registro")
         if registro:
@@ -337,12 +387,15 @@ class ComprobanteListView(APIView):
             )
 
         rows, total, page, page_size = _paginate(request, qs.order_by("-fecha_emision", "-id"))
+        balances_map = compute_comprobantes_balances_bulk(rows)  # type: ignore[arg-type]
         return Response(
             {
                 "count": total,
                 "page": page,
                 "page_size": page_size,
-                "results": ComprobanteSerializer(rows, many=True).data,
+                "results": ComprobanteSerializer(
+                    rows, many=True, context={"_balance_cache": balances_map}
+                ).data,
             }
         )
 
@@ -351,7 +404,7 @@ class VoucherListView(APIView):
     @extend_schema(responses={200: VoucherSerializer(many=True)})
     def get(self, request: Request, company_id: int) -> Response:
         company = get_authorized_company(request.user, company_id)
-        qs = VoucherPago.objects.filter(company=company)
+        qs = VoucherPago.objects.filter(company=company).defer("json_crudo")
 
         direccion = request.query_params.get("direccion")
         if direccion:
@@ -367,12 +420,15 @@ class VoucherListView(APIView):
             qs = qs.filter(Q(numero_operacion__icontains=query) | Q(titular_origen_destino__icontains=query))
 
         rows, total, page, page_size = _paginate(request, qs.order_by("-fecha_pago", "-id"))
+        available_map = compute_vouchers_available_bulk(rows)  # type: ignore[arg-type]
         return Response(
             {
                 "count": total,
                 "page": page,
                 "page_size": page_size,
-                "results": VoucherSerializer(rows, many=True).data,
+                "results": VoucherSerializer(
+                    rows, many=True, context={"_available_cache": available_map}
+                ).data,
             }
         )
 

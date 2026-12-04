@@ -138,14 +138,24 @@ function validateAndSubmit(): void {
   contact.mensaje = "";
 }
 
-function onScrollChapters(): void {
+let scrollRafId: number | null = null;
+
+function updateActiveChapter(): void {
+  scrollRafId = null;
   const el = chaptersRef.value;
   if (!el || window.innerWidth < 1024) return;
   const rect = el.getBoundingClientRect();
   const totalScrollable = Math.max(1, el.offsetHeight - window.innerHeight);
   const progress = Math.min(1, Math.max(0, -rect.top / totalScrollable));
   const idx = Math.min(chapters.length - 1, Math.floor(progress * chapters.length));
-  activeChapter.value = idx;
+  if (activeChapter.value !== idx) {
+    activeChapter.value = idx;
+  }
+}
+
+function onScrollChapters(): void {
+  if (scrollRafId !== null) return;
+  scrollRafId = window.requestAnimationFrame(updateActiveChapter);
 }
 
 onMounted(() => {
@@ -154,6 +164,10 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener("scroll", onScrollChapters);
+  if (scrollRafId !== null) {
+    window.cancelAnimationFrame(scrollRafId);
+    scrollRafId = null;
+  }
 });
 </script>
 
@@ -1123,6 +1137,8 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 820px;
 }
 
 @media (min-width: 1024px) {

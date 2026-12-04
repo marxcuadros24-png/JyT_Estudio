@@ -77,7 +77,10 @@ watch(
   () => {
     selected.value = null;
     items.value = [];
-    page.value = 1;
+    if (page.value !== 1) {
+      page.value = 1;
+      return;
+    }
     void load();
   },
   { immediate: true }
