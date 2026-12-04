@@ -4,6 +4,7 @@ import { computed, ref, watch } from "vue";
 import { ApiError } from "../api/client";
 import StateBanner from "../components/StateBanner.vue";
 import StatusBadge from "../components/StatusBadge.vue";
+import ReviewQueueSkeleton from "../components/skeletons/ReviewQueueSkeleton.vue";
 import {
   useReconcileMutation,
   useResolveReviewMutation,
@@ -136,10 +137,7 @@ async function dismissItem(): Promise<void> {
 
     <StateBanner v-if="displayError" :message="displayError" @retry="query.refetch()" />
 
-    <div v-if="query.isPending.value" class="grid grid-cols-1 gap-4 lg:grid-cols-12">
-      <div class="surface-card h-64 animate-pulse lg:col-span-4" />
-      <div class="surface-card h-64 animate-pulse lg:col-span-8" />
-    </div>
+    <ReviewQueueSkeleton v-if="query.isPending.value" />
 
     <div v-else-if="items.length === 0" class="surface-card flex flex-col items-center p-12 text-center">
       <ClipboardCheck class="mb-2 h-9 w-9 text-[var(--status-success)]" :stroke-width="1.5" />

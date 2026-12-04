@@ -4,6 +4,7 @@ import { computed, onUnmounted, ref, watch } from "vue";
 import { api, ApiError, isAbortError } from "../api/client";
 import StateBanner from "../components/StateBanner.vue";
 import StatusBadge from "../components/StatusBadge.vue";
+import TableSkeleton from "../components/skeletons/TableSkeleton.vue";
 import { useAppStore } from "../stores/app";
 import type { Voucher, VoucherFileStatus } from "../types/api";
 import { formatMoney } from "../utils/format";
@@ -231,9 +232,7 @@ onUnmounted(() => {
       </select>
     </div>
 
-    <div v-if="loading" class="surface-card space-y-3 p-4">
-      <div v-for="n in 5" :key="n" class="h-10 animate-pulse rounded bg-slate-100" />
-    </div>
+    <TableSkeleton v-if="loading" :rows="5" :columns="5" />
 
     <div v-else-if="items.length === 0" class="surface-card flex flex-col items-center p-10 text-center">
       <Receipt class="mb-2 h-8 w-8 text-[var(--text-secondary)]" :stroke-width="1.5" />
